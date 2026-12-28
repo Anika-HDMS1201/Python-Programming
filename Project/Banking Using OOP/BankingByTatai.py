@@ -1,8 +1,36 @@
 import pandas as pd
+import sqlite3 as sql
+import querrys as qr
 def formatting(position):
     print("=" * 30)
     print(f"| Showing {position} |")
     print("=" * 30)
+class SQLite:
+    def __init__(self,name,email,phone,amount,password,deposits,withdrawal):
+        self.name = name
+        self.email = email
+        self.phone = phone
+        self.balance = amount
+        self.password = password
+        self.deposits = deposits
+        self.withdrawal = withdrawal
+
+    def sqlite_db_connect(self):
+        connection = sql.connect("Banking.db")
+        print("Connected to DB Successfully")
+        cursor = connection.cursor()
+        return connection, cursor
+    def sqlite_table_create(self):
+        connection, cursor = self.sqlite_db_connect()
+        cursor.execute(qr.user_table_create)
+        connection.commit()
+        print("Table Created Successfully")
+    def sqlite_table_insert(self):
+        connection, cursor = self.sqlite_db_connect()
+        cursor.execute(qr.insert_user_table_data,(self.name,self.email,self.phone,self.balance,self.password))
+        connection.commit()
+        print("Table Inserted Successfully")
+        connection.close()
 
 class Banking:
     #self variable or global variables
@@ -10,19 +38,21 @@ class Banking:
     name=None
     password=None
     phone=None
-    amount=0.0
+    balance=0.0
     deposits_history=[]
     withdrawal_history=[]
+    dataFrame = None
     def excel_file_handling(self):
         df = pd.DataFrame({
             "Name":self.name,
             "Email":self.email,
             "Phone":self.phone,
-            "Amount":self.amount,
+            "Amount":self.balance,
             "Password":self.password,
             "Deposits":self.deposits_history,
             "Withdrawal":self.withdrawal_history,
         })
+        self.dataFrame = df
         df.to_excel("Banking.xlsx")
         print("Banking Data Saved Successfully to Excel File")
 
@@ -31,7 +61,7 @@ class Banking:
         print("Email:",self.email)
         print("Name:",self.name)
         print("Phone:",self.phone)
-        print("Amount:",self.amount)
+        print("Amount:",self.balance)
         star = "*"*len(self.password)
         print("Password:",star)
         # print("Password:",self.password)
@@ -40,7 +70,7 @@ class Banking:
         formatting("Deposits")
         amount = float(input("Enter your Amount : "))
         if amount > 0:
-            self.amount+=amount
+            self.balance+=amount
             self.deposits_history.append(amount)
             print(f"Deposit of Rs.{amount} Successfully")
         else:
@@ -50,8 +80,8 @@ class Banking:
     def withdrawal(self):
         formatting("Withdrawal")
         amount = float(input("Enter your Amount : "))
-        if 0 < amount <= self.amount:
-            self.amount-=amount
+        if 0 < amount <= self.balance:
+            self.balance-=amount
             self.withdrawal_history.append(amount)
             print(f"Withdrawal of Rs.{amount} Successfully")
         else:
@@ -60,7 +90,7 @@ class Banking:
     def min_deposits(self):
         amount = float(input("Enter your Amount (Min 1000): "))
         if amount >= 1000:
-            self.amount = amount
+            self.balance = amount
         else:
             print("Amount can't be less than 1000")
             Banking.min_deposits(self)
@@ -136,9 +166,11 @@ if __name__ == "__main__":
     bank.name = "Chittajit Chakraborty"
     bank.email = "chittajit47@gmail.com"
     bank.password = "*"*len("chittajit1234")
-    bank.amount = 12000
+    bank.balance = 12000
     bank.phone = "+91 70596 63127"
     bank.withdrawal_history.extend([1200,110,120])
     bank.deposits_history.extend([200,112,1100])
     bank.show_user_details()
     bank.excel_file_handling()
+    sqlite = SQLite(bank.name, bank.email, bank.phone,bank.balance,bank.password,bank.deposits_history,bank.withdrawal_history)
+    sqlite.sqlite_table_create()
