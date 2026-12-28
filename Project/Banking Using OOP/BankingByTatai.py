@@ -41,6 +41,7 @@ class Banking:
     balance=0.0
     deposits_history=[]
     withdrawal_history=[]
+    balance_history=[]
     dataFrame = None
     def excel_file_handling(self):
         df = pd.DataFrame({
@@ -51,6 +52,7 @@ class Banking:
             "Password":self.password,
             "Deposits":self.deposits_history,
             "Withdrawal":self.withdrawal_history,
+            "Balance":self.balance_history,
         })
         self.dataFrame = df
         df.to_excel("Banking.xlsx")
@@ -72,6 +74,8 @@ class Banking:
         if amount > 0:
             self.balance+=amount
             self.deposits_history.append(amount)
+            self.withdrawal_history.append(0)
+            self.balance_history.append(self.balance)
             print(f"Deposit of Rs.{amount} Successfully")
         else:
             print("Amount can't be negative or 0")
@@ -83,6 +87,8 @@ class Banking:
         if 0 < amount <= self.balance:
             self.balance-=amount
             self.withdrawal_history.append(amount)
+            self.deposits_history.append(0)
+            self.balance_history.append(self.balance)
             print(f"Withdrawal of Rs.{amount} Successfully")
         else:
             print("Amount can't be negative or 0")
@@ -170,7 +176,9 @@ if __name__ == "__main__":
     bank.phone = "+91 70596 63127"
     bank.withdrawal_history.extend([1200,110,120])
     bank.deposits_history.extend([200,112,1100])
+    bank.balance_history.extend([12000,13000,11000])
     bank.show_user_details()
     bank.excel_file_handling()
     sqlite = SQLite(bank.name, bank.email, bank.phone,bank.balance,bank.password,bank.deposits_history,bank.withdrawal_history)
     sqlite.sqlite_table_create()
+    sqlite.sqlite_table_insert()
